@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import { whatsappLink } from "@/data/site";
+import { whatsappLink, whatsappMessages } from "@/data/site";
 import { trackEvent } from "@/lib/analytics";
 
 /** Official WhatsApp glyph (brand asset path), not an emoji or text stand-in. */
@@ -16,7 +16,7 @@ export function WhatsAppIcon({ className }: { className?: string }) {
   );
 }
 
-export function FloatingWhatsApp({ message }: { message: string }) {
+export function FloatingWhatsApp({ message = whatsappMessages.general }: { message?: string }) {
   return (
     <a
       href={whatsappLink(message)}

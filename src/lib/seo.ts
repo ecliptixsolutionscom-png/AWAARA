@@ -1,4 +1,5 @@
-import { events, brand } from "@/data/site";
+import { activeEvents, brand, contactConfig, type EventItem } from "@/data/site";
+import { eventLifecycle, canBookEvent } from "@/lib/event-lifecycle";
 
 export const siteUrl = "https://noire-rust.vercel.app";
 export const ogImageUrl = `${siteUrl}/og/awaara-og.png?v=awaara2026`;
@@ -13,14 +14,18 @@ export function pageMeta({
   path = "/",
   image = ogImageUrl,
   type = "website",
+  eventImage = false,
+  canonicalUrl,
 }: {
   title: string;
   description: string;
   path?: string;
   image?: string;
   type?: string;
+  eventImage?: boolean;
+  canonicalUrl?: string;
 }) {
-  const url = absoluteUrl(path);
+  const url = canonicalUrl ?? absoluteUrl(path);
   return [
     { title },
     { name: "description", content: description },
@@ -32,8 +37,11 @@ export function pageMeta({
     { property: "og:url", content: url },
     { property: "og:image", content: image },
     { property: "og:image:width", content: "1200" },
-    { property: "og:image:height", content: "630" },
-    { property: "og:image:alt", content: "AWAARA — Canada's Desi Entertainment Experience" },
+    { property: "og:image:height", content: eventImage ? "1600" : "630" },
+    {
+      property: "og:image:alt",
+      content: eventImage ? title : "AWAARA — Canada's Desi Entertainment Experience",
+    },
     { name: "twitter:card", content: "summary_large_image" },
     { name: "twitter:title", content: title },
     { name: "twitter:description", content: description },
@@ -62,34 +70,63 @@ export function organizationJsonLd() {
     "@type": "Organization",
     name: brand.name,
     url: siteUrl,
-    logo: absoluteUrl("/brand/awaara-logo.svg"),
+    logo: absoluteUrl("/brand/awaara-logo-gold.png"),
     email: brand.email,
-    telephone: brand.phone,
+    telephone: contactConfig.phoneInternational,
+    contactPoint: {
+      "@type": "ContactPoint",
+      telephone: contactConfig.phoneInternational,
+      contactType: "customer service",
+      url: contactConfig.whatsappUrl,
+    },
     sameAs: [brand.instagram, brand.facebook, brand.youtube, brand.tiktok].filter(Boolean),
   };
 }
 
 export function eventsJsonLd() {
-  if (!events.length) return [];
-  return events.map((event) => ({
+  return activeEvents.map(eventJsonLd);
+}
+
+export function eventJsonLd(event: EventItem) {
+  return {
     "@context": "https://schema.org",
     "@type": "Event",
     name: event.title,
     description: event.description,
-    startDate: event.date,
+    startDate: event.startDate ?? event.date,
+    ...(event.endDate ? { endDate: event.endDate } : {}),
     eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
-    eventStatus: "https://schema.org/EventScheduled",
-    image: [absoluteUrl(event.image)],
-    url: absoluteUrl(`/events/${event.slug}`),
+    eventStatus:
+      eventLifecycle(event) === "cancelled"
+        ? "https://schema.org/EventCancelled"
+        : "https://schema.org/EventScheduled",
+    image: [`https://awaara.live${event.image}`],
+    url: `https://awaara.live/events/${event.slug}`,
     location: {
       "@type": "Place",
       name: event.venue,
-      address: event.address,
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: event.address,
+        addressLocality: event.city,
+        addressRegion: event.province,
+        addressCountry: "CA",
+      },
     },
     organizer: {
       "@type": "Organization",
       name: brand.name,
-      url: siteUrl,
+      url: "https://awaara.live",
     },
-  }));
+    performer: event.artists.map((name) => ({ "@type": "Person", name })),
+    ...(canBookEvent(event) && event.ticketUrl
+      ? {
+          offers: {
+            "@type": "Offer",
+            url: event.ticketUrl,
+            availability: "https://schema.org/InStock",
+          },
+        }
+      : {}),
+  };
 }

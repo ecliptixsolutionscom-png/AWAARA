@@ -20,6 +20,9 @@ import {
 } from "@/data/site";
 import { WhatsAppIcon } from "@/components/site/whatsapp";
 import { formatDate } from "@/components/site/event-card";
+import { canBookEvent } from "@/lib/event-lifecycle";
+import { useEventNow } from "@/hooks/use-event-now";
+import { EventDetail } from "@/components/site/event-detail";
 import { trackEvent } from "@/lib/analytics";
 
 type Quantities = Record<string, number>;
@@ -28,16 +31,14 @@ const MAX_PER_TIER = 10;
 
 export function TicketPage({ slug }: { slug: string }) {
   const e = getEvent(slug);
+  const now = useEventNow();
   const [qty, setQty] = useState<Quantities>({});
   const [vipOpen, setVipOpen] = useState(false);
 
   const tiers = e?.tickets ?? [];
 
   const lines = useMemo(
-    () =>
-      tiers
-        .map((t) => ({ tier: t, count: qty[t.id] ?? 0 }))
-        .filter((l) => l.count > 0),
+    () => tiers.map((t) => ({ tier: t, count: qty[t.id] ?? 0 })).filter((l) => l.count > 0),
     [tiers, qty],
   );
   const subtotal = lines.reduce((s, l) => s + l.tier.amount * l.count, 0);
@@ -68,6 +69,8 @@ export function TicketPage({ slug }: { slug: string }) {
       </div>
     );
   }
+
+  if (!canBookEvent(e, now) || e.ticketUrl) return <EventDetail slug={slug} />;
 
   const setCount = (id: string, next: number) =>
     setQty((q) => ({ ...q, [id]: Math.max(0, Math.min(MAX_PER_TIER, next)) }));
@@ -113,7 +116,11 @@ export function TicketPage({ slug }: { slug: string }) {
       {/* ── Event info strip ─────────────────────────────────────────────── */}
       <section className="border-border/60 border-y">
         <dl className="mx-auto grid max-w-[1400px] grid-cols-1 gap-6 px-5 py-8 min-[420px]:grid-cols-2 sm:px-8 lg:grid-cols-5">
-          <Info icon={<CalendarDays className="h-4 w-4" />} label="Date" value={formatDate(e.date)} />
+          <Info
+            icon={<CalendarDays className="h-4 w-4" />}
+            label="Date"
+            value={formatDate(e.date)}
+          />
           <Info icon={<Clock className="h-4 w-4" />} label="Time" value={e.time} />
           <Info
             icon={<MapPin className="h-4 w-4" />}
@@ -127,10 +134,8 @@ export function TicketPage({ slug }: { slug: string }) {
 
       {/* ── Main content: full width ─────────────────────────────────────── */}
       <div className="mx-auto max-w-[1400px] px-5 py-14 sm:px-8">
-
         {/* ── Full-width content ─────────────────────────────────────────── */}
         <div className="space-y-12">
-
           {/* Ticket selection */}
           <div>
             <h2 className="font-display text-2xl font-extrabold uppercase">Choose Your Ticket</h2>
@@ -187,7 +192,6 @@ export function TicketPage({ slug }: { slug: string }) {
             hasTickets={lines.length > 0}
           />
         </div>
-
       </div>
     </div>
   );
@@ -227,10 +231,8 @@ function BookingForm({
     if (!hasTickets) {
       next["tickets"] = "Please select at least one ticket before booking.";
     }
-    if (!String(f.get("firstName") ?? "").trim())
-      next["firstName"] = "First name is required.";
-    if (!String(f.get("lastName") ?? "").trim())
-      next["lastName"] = "Last name is required.";
+    if (!String(f.get("firstName") ?? "").trim()) next["firstName"] = "First name is required.";
+    if (!String(f.get("lastName") ?? "").trim()) next["lastName"] = "Last name is required.";
 
     const email = String(f.get("email") ?? "").trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email))
@@ -238,8 +240,7 @@ function BookingForm({
 
     const digitsOnly = String(f.get("phone") ?? "").replace(/[^\d]/g, "");
     const localDigits = digitsOnly.startsWith("1") ? digitsOnly.slice(1) : digitsOnly;
-    if (localDigits.length < 10)
-      next["phone"] = "Enter a valid Canadian phone number.";
+    if (localDigits.length < 10) next["phone"] = "Enter a valid Canadian phone number.";
 
     if (hasAgeRestriction && f.get("ageConfirm") !== "on")
       next["ageConfirm"] = "You must confirm you meet the age requirement for this event.";
@@ -287,7 +288,9 @@ function BookingForm({
             <ul className="space-y-2">
               {lines.map((l) => (
                 <li key={l.tier.id} className="flex justify-between gap-4">
-                  <span className="text-muted-foreground">{l.tier.name} × {l.count}</span>
+                  <span className="text-muted-foreground">
+                    {l.tier.name} × {l.count}
+                  </span>
                   <span>{formatCad(l.tier.amount * l.count)}</span>
                 </li>
               ))}
@@ -309,17 +312,20 @@ function BookingForm({
         {/* Attendee recap */}
         <div className="border-border/60 space-y-2 rounded-lg border p-4 text-sm">
           <p className="eyebrow mb-3">Attendee details</p>
-          <SummaryRow label="Name" value={`${formData.firstName} ${formData.lastName}`} />
-          <SummaryRow label="Email" value={formData.email} />
-          <SummaryRow label="Phone" value={formData.phone} />
+          <SummaryRow
+            label="Name"
+            value={`${formData["firstName"] ?? ""} ${formData["lastName"] ?? ""}`}
+          />
+          <SummaryRow label="Email" value={formData["email"] ?? ""} />
+          <SummaryRow label="Phone" value={formData["phone"] ?? ""} />
         </div>
 
         {/* Payment notice */}
         <div className="border-border/60 bg-surface-2 rounded-lg border p-4 text-sm">
           <p className="font-semibold">Online payment coming soon</p>
           <p className="text-muted-foreground mt-1 leading-relaxed">
-            Card checkout will be live once a payment provider is connected. To secure your
-            tickets now, message us on WhatsApp — we'll confirm and hold your spot.
+            Card checkout will be live once a payment provider is connected. To secure your tickets
+            now, message us on WhatsApp — we'll confirm and hold your spot.
           </p>
         </div>
 
@@ -355,7 +361,9 @@ function BookingForm({
 
       {/* Ticket selection warning */}
       {errors["tickets"] && (
-        <p className="text-heat text-sm font-semibold" role="alert">{errors["tickets"]}</p>
+        <p className="text-heat text-sm font-semibold" role="alert">
+          {errors["tickets"]}
+        </p>
       )}
 
       <div className="grid gap-4 sm:grid-cols-2">
@@ -388,12 +396,14 @@ function BookingForm({
               className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--heat)]"
             />
             <span className="text-sm leading-relaxed">
-              <span className="text-heat font-semibold">{ageRequirement} event. </span>
-              I confirm I meet the age requirement and will carry valid government-issued photo ID.
+              <span className="text-heat font-semibold">{ageRequirement} event. </span>I confirm I
+              meet the age requirement and will carry valid government-issued photo ID.
             </span>
           </label>
           {errors["ageConfirm"] && (
-            <p className="text-heat mt-1.5 text-xs" role="alert">{errors["ageConfirm"]}</p>
+            <p className="text-heat mt-1.5 text-xs" role="alert">
+              {errors["ageConfirm"]}
+            </p>
           )}
         </div>
       )}
@@ -430,7 +440,9 @@ function BookingForm({
           </span>
         </label>
         {errors["terms"] && (
-          <p className="text-heat mt-1.5 text-xs" role="alert">{errors["terms"]}</p>
+          <p className="text-heat mt-1.5 text-xs" role="alert">
+            {errors["terms"]}
+          </p>
         )}
       </div>
 
@@ -481,15 +493,7 @@ function SummaryRow({ label, value }: { label: string; value: string }) {
   );
 }
 
-function Info({
-  icon,
-  label,
-  value,
-}: {
-  icon: React.ReactNode;
-  label: string;
-  value: string;
-}) {
+function Info({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
   return (
     <div>
       <dt className="eyebrow flex items-center gap-2">
@@ -655,7 +659,7 @@ function Field({
   label: string;
   name: string;
   type?: string;
-  error?: string;
+  error?: string | undefined;
   required?: boolean;
   placeholder?: string;
 }) {

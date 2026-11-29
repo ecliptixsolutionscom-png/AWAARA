@@ -1,6 +1,8 @@
-import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { featuredEvent, whatsappLink, whatsappMessages, events } from "@/data/site";
+import { activeEvents, whatsappLink, eventWhatsappMessage, events } from "@/data/site";
+import { countdownUnits, selectFeaturedEvent, eventLifecycle } from "@/lib/event-lifecycle";
+import { useEventNow } from "@/hooks/use-event-now";
+import { GetTicketsCta } from "@/components/site/event-card";
 import { WhatsAppIcon } from "@/components/site/whatsapp";
 import { Reveal } from "@/components/site/reveal";
 import { formatDate } from "@/components/site/event-card";
@@ -12,10 +14,7 @@ import heroImg from "@/assets/hero.jpg";
 
 export function ComingSoonSection() {
   return (
-    <section
-      id="coming-soon"
-      className="grain relative overflow-hidden border-y border-border/60"
-    >
+    <section id="coming-soon" className="grain relative overflow-hidden border-y border-border/60">
       {/* ── Background: cinematic dark stage / spotlight ── */}
       <div className="absolute inset-0" aria-hidden="true">
         <img
@@ -89,94 +88,81 @@ export function ComingSoonSection() {
 /* FEATURED EVENT — shown when activeEvents.length > 0                   */
 /* ─────────────────────────────────────────────────────────────────────── */
 
-function useCountdown(target: string) {
-  const [left, setLeft] = useState<number | null>(null);
-  useEffect(() => {
-    const end = new Date(`${target}T21:00:00`).getTime();
-    const tick = () => setLeft(Math.max(0, end - Date.now()));
-    tick();
-    const id = setInterval(tick, 1000);
-    return () => clearInterval(id);
-  }, [target]);
-
-  const ms = left ?? 0;
-  return [
-    { label: "Days",    value: Math.floor(ms / 86400000) },
-    { label: "Hours",   value: Math.floor((ms / 3600000) % 24) },
-    { label: "Minutes", value: Math.floor((ms / 60000) % 60) },
-    { label: "Seconds", value: Math.floor((ms / 1000) % 60) },
-  ];
-}
-
 export function FeaturedEvent() {
-  const e = featuredEvent;
-  const units = useCountdown(e.date);
+  const now = useEventNow();
+  const e = selectFeaturedEvent(activeEvents, now);
+  if (!e) return <ComingSoonSection />;
+  const units = countdownUnits(e.startDate!, now ?? Date.parse(e.startDate!));
+  const state = eventLifecycle(e, now);
 
   return (
-    <section className="border-border/60 border-y">
+    <section id="featured-event" className="border-border/60 border-y">
       <div className="mx-auto grid max-w-[1400px] items-stretch gap-0 lg:grid-cols-2">
-        <Reveal className="relative min-h-[340px] overflow-hidden sm:min-h-[420px] lg:min-h-[680px]">
+        <Reveal className="relative flex items-center bg-background">
           <img
             src={e.image}
-            alt={`${e.title} featured event poster`}
+            alt={e.posterAlt ?? `${e.title} featured event poster`}
             loading="lazy"
-            width={1024}
-            height={1280}
-            className="absolute inset-0 h-full w-full object-cover"
+            width={1200}
+            height={1600}
+            className="h-auto w-full object-contain"
           />
-          <div className="from-background/70 absolute inset-0 bg-gradient-to-t to-transparent lg:bg-gradient-to-r" />
         </Reveal>
 
         <Reveal className="flex flex-col justify-center px-5 py-14 sm:px-10 lg:py-20" delay={80}>
           <p className="eyebrow mb-5">Featured Event</p>
-          <h2 className="text-[clamp(2.5rem,13vw,3.75rem)] leading-[0.9] font-extrabold uppercase sm:text-6xl">
-            {e.title}
+          <h2 className="break-words text-[clamp(2rem,9vw,3.75rem)] leading-[0.95] font-extrabold uppercase">
+            AWAARA PRESENTS:
+            <br />
+            {e.title.replace(/^AWAARA Presents: /, "")}
           </h2>
           <p className="text-muted-foreground mt-5 text-sm tracking-[0.12em] uppercase">
-            {formatDate(e.date)} • {e.city} • {e.venue}
+            {formatDate(e.date)} • {e.city} • {e.venue.replace(" Bar & Lounge", "")}
           </p>
           <p className="text-muted-foreground mt-5 max-w-xl leading-relaxed">{e.description}</p>
           <p className="text-gold mt-5 text-sm font-semibold tracking-[0.18em] uppercase">
-            {e.artists.join(" • ")}
+            {e.specialGuest ?? e.artists.join(" • ")}
+          </p>
+          {e.specialGuest && (
+            <p className="text-gold mt-2 text-sm">{e.artists.slice(1).join(" • ")}</p>
+          )}
+          {e.highlight && <p className="eyebrow mt-4 leading-relaxed">{e.highlight}</p>}
+
+          {state === "live" ? (
+            <p role="status" className="text-gold mt-9 font-semibold uppercase">
+              Event in progress
+            </p>
+          ) : (
+            <div
+              aria-label="Countdown to event"
+              className="mt-9 grid max-w-md grid-cols-2 gap-3 min-[420px]:grid-cols-4"
+            >
+              {units.map((u) => (
+                <div
+                  key={u.label}
+                  className="border-border/70 bg-surface rounded-lg border px-2 py-4 text-center"
+                >
+                  <p className="font-display text-2xl font-extrabold tabular-nums sm:text-3xl">
+                    {now === null ? "—" : String(u.value).padStart(2, "0")}
+                  </p>
+                  <p className="text-muted-foreground mt-1 text-[0.6rem] tracking-[0.18em] uppercase">
+                    {u.label}
+                  </p>
+                </div>
+              ))}
+            </div>
+          )}
+          <p className="text-muted-foreground mt-3 text-xs">
+            {e.time} • {e.timezone}
           </p>
 
-          <div className="mt-9 grid max-w-md grid-cols-2 gap-3 min-[420px]:grid-cols-4">
-            {units.map((u) => (
-              <div
-                key={u.label}
-                className="border-border/70 bg-surface rounded-lg border px-2 py-4 text-center"
-              >
-                <p className="font-display text-2xl font-extrabold tabular-nums sm:text-3xl">
-                  {String(u.value).padStart(2, "0")}
-                </p>
-                <p className="text-muted-foreground mt-1 text-[0.6rem] tracking-[0.18em] uppercase">
-                  {u.label}
-                </p>
-              </div>
-            ))}
-          </div>
-
-          <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-            {e.ticketUrl ? (
-              <a
-                href={e.ticketUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="bg-heat text-primary-foreground rounded-full px-8 py-4 text-center text-xs font-bold tracking-[0.22em] uppercase transition-transform duration-300 hover:scale-[1.03]"
-              >
-                Book Tickets
-              </a>
-            ) : (
-              <Link
-                to="/ticket/$slug"
-                params={{ slug: e.slug }}
-                className="bg-heat text-primary-foreground rounded-full px-8 py-4 text-center text-xs font-bold tracking-[0.22em] uppercase transition-transform duration-300 hover:scale-[1.03]"
-              >
-                Get Tickets
-              </Link>
-            )}
+          <div className="mt-9 flex flex-col flex-wrap gap-3 sm:flex-row">
+            <GetTicketsCta
+              event={e}
+              className="bg-heat text-primary-foreground rounded-full px-8 py-4 text-center text-xs font-bold tracking-[0.22em] uppercase transition-transform duration-300 hover:scale-[1.03]"
+            />
             <a
-              href={whatsappLink(whatsappMessages.event(e.title))}
+              href={whatsappLink(eventWhatsappMessage(e))}
               target="_blank"
               rel="noopener noreferrer"
               className="border-border/70 hover:bg-surface-2 inline-flex items-center justify-center gap-2 rounded-full border px-8 py-4 text-xs font-bold tracking-[0.22em] uppercase transition-colors"

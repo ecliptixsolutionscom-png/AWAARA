@@ -3,10 +3,12 @@ import { CalendarDays, MapPin, ArrowUpRight } from "lucide-react";
 import { Navbar } from "@/components/site/navbar";
 import { Footer } from "@/components/site/footer";
 import { FloatingWhatsApp } from "@/components/site/whatsapp";
-import { events, brand, whatsappMessages } from "@/data/site";
+import { activeEvents, brand, whatsappMessages, whatsappLink } from "@/data/site";
 import { formatDate } from "@/components/site/event-card";
 import { Reveal, SectionHeading } from "@/components/site/reveal";
 import { canonical, pageMeta } from "@/lib/seo";
+import { sortEvents, canBookEvent } from "@/lib/event-lifecycle";
+import { useEventNow } from "@/hooks/use-event-now";
 import { trackEvent } from "@/lib/analytics";
 
 export const Route = createFileRoute("/tickets")({
@@ -27,8 +29,9 @@ export const Route = createFileRoute("/tickets")({
 });
 
 function TicketsIndexPage() {
-  const upcoming = events.filter((e) => e.status !== "Sold Out");
-  const soldOut = events.filter((e) => e.status === "Sold Out");
+  const now = useEventNow();
+  const upcoming = sortEvents(activeEvents, now).filter((e) => canBookEvent(e, now));
+  const soldOut = activeEvents.filter((e) => e.ticketAvailability === "sold-out");
 
   return (
     <div className="bg-background text-foreground">
@@ -72,7 +75,7 @@ function TicketsIndexPage() {
                         src={e.image}
                         alt={`${e.title} event poster`}
                         loading="lazy"
-                        className="h-full w-full object-cover transition-transform duration-[800ms] group-hover:scale-105"
+                        className="h-full w-full object-contain transition-transform duration-[800ms] group-hover:scale-105"
                       />
                       <div className="fade-bottom absolute inset-0" />
                       <span className="bg-heat text-primary-foreground absolute top-3 left-3 rounded-full px-3 py-1 text-[0.6rem] font-bold tracking-[0.18em] uppercase">
@@ -215,7 +218,7 @@ function TicketsIndexPage() {
                 WhatsApp.
               </p>
               <a
-                href={`https://wa.me/${brand.whatsappNumber}?text=${encodeURIComponent(whatsappMessages.general)}`}
+                href={whatsappLink(whatsappMessages.general)}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => trackEvent("click_whatsapp", { source: "tickets_index" })}

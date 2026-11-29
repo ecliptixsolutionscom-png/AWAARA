@@ -11,13 +11,9 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { EventClock } from "@/hooks/use-event-now";
 import { CookieConsent } from "@/components/site/cookie-consent";
-import {
-  canonical,
-  organizationJsonLd,
-  pageMeta,
-  websiteJsonLd,
-} from "@/lib/seo";
+import { canonical, organizationJsonLd, pageMeta, websiteJsonLd } from "@/lib/seo";
 
 function NotFoundComponent() {
   return (
@@ -89,6 +85,7 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  loader: () => ({ eventNow: Date.now() }),
   head: () => ({
     meta: [
       { charSet: "utf-8" },
@@ -108,13 +105,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     ],
     links: [
       { rel: "stylesheet", href: appCss },
-      canonical("/"),
-      // Favicon — AWAARA branded SVG (displays in all modern browsers)
-      { rel: "icon", href: "/brand/awaara-favicon.svg", type: "image/svg+xml" },
-      // Fallback .ico for older browsers
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      // Transparent gold brand icons, with versioned paths to refresh browser caches.
+      { rel: "icon", href: "/brand/awaara-gold-32.png", type: "image/png", sizes: "32x32" },
+      // Larger icon for high-density displays.
+      { rel: "icon", href: "/brand/awaara-gold-192.png", type: "image/png", sizes: "192x192" },
       // Apple touch icon
-      { rel: "apple-touch-icon", href: "/brand/awaara-apple-touch-icon.png" },
+      { rel: "apple-touch-icon", href: "/brand/awaara-gold-180.png" },
       // Fonts
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
@@ -152,11 +148,14 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const { eventNow } = Route.useLoaderData();
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
+      {/* Nested routes share the server snapshot and a single live event clock. */}
+      <EventClock initialNow={eventNow}>
+        <Outlet />
+      </EventClock>
       <CookieConsent />
     </QueryClientProvider>
   );

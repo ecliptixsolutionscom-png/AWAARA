@@ -2,13 +2,32 @@ import { Link } from "@tanstack/react-router";
 import { trackEvent } from "@/lib/analytics";
 import { ArrowUpRight, CalendarDays, Clock, MapPin } from "lucide-react";
 import type { EventItem } from "@/data/site";
+import { canBookEvent, eventLifecycle, eventStatusLabel } from "@/lib/event-lifecycle";
+import { useEventNow } from "@/hooks/use-event-now";
 
 /**
  * Renders the correct CTA button depending on whether the event has an
  * external ticketUrl (opens Eventbrite in new tab) or uses internal checkout.
  * Label is "Book Tickets" for external providers, "Get Tickets" for internal.
  */
-function GetTicketsCta({ event, className }: { event: EventItem; className: string }) {
+export function GetTicketsCta({ event, className }: { event: EventItem; className: string }) {
+  const now = useEventNow();
+  if (!canBookEvent(event, now)) {
+    const state = eventLifecycle(event, now);
+    return (
+      <button
+        type="button"
+        disabled
+        className={`${className.replace("bg-heat", "bg-muted").replace("text-primary-foreground", "text-muted-foreground")} cursor-not-allowed disabled:transform-none`}
+      >
+        {state === "completed"
+          ? "Event Completed"
+          : state === "cancelled"
+            ? "Event Cancelled"
+            : eventStatusLabel(event, now)}
+      </button>
+    );
+  }
   if (event.ticketUrl) {
     return (
       <a
@@ -43,8 +62,9 @@ export const formatDate = (iso: string) =>
   });
 
 export function EventCard({ event }: { event: EventItem }) {
+  const now = useEventNow();
   return (
-    <article className="group border-border/70 bg-surface relative overflow-hidden rounded-xl border">
+    <article className="group border-border/70 bg-surface relative flex h-full flex-col overflow-hidden rounded-xl border">
       {/* Poster / flyer image — full portrait aspect, object-contain so artwork
           is never cropped (letter-boxed against dark background if needed) */}
       <Link
@@ -56,32 +76,29 @@ export function EventCard({ event }: { event: EventItem }) {
         <div className="relative aspect-[3/4] overflow-hidden bg-background">
           <img
             src={event.image}
-            alt={`${event.title} event poster`}
+            alt={event.posterAlt ?? `${event.title} event poster`}
             loading="lazy"
             width={900}
             height={1200}
-            className="h-full w-full object-contain transition-transform duration-[900ms] ease-out group-hover:scale-[1.03]"
+            className="h-full w-full object-contain"
           />
-          {/* Very subtle bottom fade so meta text below reads well */}
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-background/60 to-transparent" />
-
-          {/* Category badge — top left */}
-          <span className="bg-background/70 absolute top-4 left-4 rounded-full border px-3 py-1 text-[0.65rem] font-semibold tracking-[0.18em] uppercase backdrop-blur-md">
-            {event.category}
-          </span>
-
-          {/* Status badge — top right */}
-          <span className="bg-heat text-primary-foreground absolute top-4 right-4 rounded-full px-3 py-1 text-[0.65rem] font-bold tracking-[0.16em] uppercase">
-            {event.status}
-          </span>
         </div>
       </Link>
 
       {/* Event meta */}
-      <div className="p-5">
-        <h3 className="text-xl font-extrabold uppercase leading-tight">
-          {event.title}
-        </h3>
+      <div className="flex flex-1 flex-col p-5">
+        <h3 className="text-xl font-extrabold uppercase leading-tight">{event.title}</h3>
+
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <span className="bg-background/70 rounded-full border px-3 py-1 text-[0.65rem] font-semibold tracking-[0.18em] uppercase">
+            {event.category}
+          </span>
+          <span
+            className={`${canBookEvent(event, now) ? "bg-heat text-primary-foreground" : "bg-muted text-foreground"} rounded-full px-3 py-1 text-[0.65rem] font-bold tracking-[0.16em] uppercase`}
+          >
+            {eventStatusLabel(event, now)}
+          </span>
+        </div>
 
         <div className="text-muted-foreground mt-3 flex flex-col gap-1.5 text-xs">
           <span className="inline-flex items-center gap-1.5">
@@ -98,10 +115,15 @@ export function EventCard({ event }: { event: EventItem }) {
           </span>
         </div>
 
-        <p className="eyebrow mt-3">{event.artists.join(" × ")}</p>
+        <p className="eyebrow mt-3 leading-relaxed">
+          {event.specialGuest ?? event.artists.join(" × ")}
+        </p>
+        {event.specialGuest && (
+          <p className="text-muted-foreground mt-2 text-xs">{event.artists.slice(1).join(" • ")}</p>
+        )}
 
         {/* CTA row */}
-        <div className="mt-5 flex items-center gap-3">
+        <div className="mt-auto flex items-center gap-3 pt-5">
           <GetTicketsCta
             event={event}
             className="bg-heat text-primary-foreground inline-flex min-w-0 flex-1 items-center justify-center gap-2 rounded-full px-4 py-3 text-center text-[0.7rem] font-bold tracking-[0.16em] uppercase transition-transform duration-300 hover:scale-[1.02] sm:px-5 sm:tracking-[0.2em]"

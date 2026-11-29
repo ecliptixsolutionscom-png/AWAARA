@@ -4,7 +4,7 @@ import { Footer } from "@/components/site/footer";
 import { FloatingWhatsApp } from "@/components/site/whatsapp";
 import { TicketPage } from "@/components/site/ticket-page";
 import { getEvent, whatsappMessages } from "@/data/site";
-import { absoluteUrl, canonical, pageMeta } from "@/lib/seo";
+import { pageMeta } from "@/lib/seo";
 
 export const Route = createFileRoute("/ticket/$slug")({
   head: ({ params }) => {
@@ -18,15 +18,17 @@ export const Route = createFileRoute("/ticket/$slug")({
       };
     }
     const title = `${e.title} Tickets | AWAARA`;
-    const path = `/tickets/${e.slug}`;
+    const path = `/ticket/${e.slug}`;
     return {
       meta: pageMeta({
         title,
-        description: `Buy tickets for ${e.title} at ${e.venue}, ${e.city}. ${e.description}`,
+        description: e.description,
         path,
-        image: absoluteUrl(e.image),
+        image: `https://awaara.live${e.image}`,
+        eventImage: true,
+        canonicalUrl: `https://awaara.live/events/${e.slug}`,
       }),
-      links: [canonical(path)],
+      links: [{ rel: "canonical", href: `https://awaara.live/events/${e.slug}` }],
     };
   },
   component: TicketRoutePage,

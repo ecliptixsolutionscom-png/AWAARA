@@ -9,7 +9,12 @@ import {
   formatCad,
   ticketStatusLabel,
   type EventItem,
+  eventWhatsappMessage,
+  heroImage,
 } from "@/data/site";
+import { eventStatusLabel } from "@/lib/event-lifecycle";
+import { useEventNow } from "@/hooks/use-event-now";
+import { GetTicketsCta } from "@/components/site/event-card";
 import { WhatsAppIcon } from "@/components/site/whatsapp";
 import { Reveal } from "@/components/site/reveal";
 import { formatDate } from "@/components/site/event-card";
@@ -22,6 +27,7 @@ import {
 
 export function EventDetail({ slug }: { slug: string }) {
   const e = getEvent(slug);
+  const now = useEventNow();
 
   useEffect(() => {
     if (!e) document.title = "Event not found";
@@ -58,8 +64,8 @@ export function EventDetail({ slug }: { slug: string }) {
       {/* ── Hero ──────────────────────────────────────────────────────── */}
       <section className="relative min-h-[80svh] overflow-hidden">
         <img
-          src={e.heroImage ?? e.image}
-          alt={`${e.title} event poster`}
+          src={e.startDate ? heroImage : (e.heroImage ?? e.image)}
+          alt=""
           className="absolute inset-0 h-full w-full object-cover"
           style={{ objectPosition: e.heroPosition ?? "center 20%" }}
         />
@@ -67,11 +73,12 @@ export function EventDetail({ slug }: { slug: string }) {
         <div className="from-background/90 absolute inset-0 bg-gradient-to-r to-transparent" />
         <div className="relative mx-auto flex min-h-[80svh] max-w-[1400px] flex-col justify-end px-5 pb-28 pt-36 sm:px-8 sm:pb-20">
           <p className="eyebrow mb-4">
-            {e.category} • {e.status}
+            {e.category} • {eventStatusLabel(e, now)}
           </p>
-          <h1 className="max-w-4xl text-5xl leading-[0.9] font-extrabold uppercase sm:text-7xl lg:text-8xl">
+          <h1 className="max-w-4xl break-words text-[clamp(2rem,10vw,3rem)] leading-[0.95] font-extrabold uppercase sm:text-7xl lg:text-8xl">
             {e.title}
           </h1>
+          {e.subtitle && <p className="eyebrow mt-4">{e.subtitle}</p>}
           <div className="text-muted-foreground mt-6 flex flex-wrap gap-x-8 gap-y-2 text-sm">
             <span className="inline-flex items-center gap-2">
               <CalendarDays className="h-4 w-4" /> {formatDate(e.date)}
@@ -86,7 +93,7 @@ export function EventDetail({ slug }: { slug: string }) {
           <div className="mt-8 hidden flex-col gap-3 sm:flex sm:flex-row">
             <TicketCta event={e} />
             <a
-              href={whatsappLink(whatsappMessages.event(e.title))}
+              href={whatsappLink(eventWhatsappMessage(e))}
               target="_blank"
               rel="noopener noreferrer"
               className="border-border/70 hover:bg-surface-2 inline-flex items-center justify-center gap-2 rounded-full border px-8 py-4 text-xs font-bold tracking-[0.22em] uppercase transition-colors"
@@ -102,7 +109,9 @@ export function EventDetail({ slug }: { slug: string }) {
         <div className="space-y-14">
           <Reveal>
             <h2 className="font-display text-2xl font-extrabold uppercase">The Event</h2>
-            <p className="text-muted-foreground mt-4 leading-relaxed">{e.longDescription}</p>
+            <p className="text-muted-foreground mt-4 whitespace-pre-line break-words leading-relaxed">
+              {e.longDescription}
+            </p>
           </Reveal>
 
           <Reveal>
@@ -110,6 +119,8 @@ export function EventDetail({ slug }: { slug: string }) {
             <p className="text-gold mt-4 text-sm font-semibold tracking-[0.18em] uppercase">
               {e.artists.join(" • ")}
             </p>
+            {e.specialGuest && <p className="text-gold mt-3">{e.specialGuest}</p>}
+            {e.highlight && <p className="eyebrow mt-4">{e.highlight}</p>}
           </Reveal>
 
           <Reveal>
@@ -121,23 +132,44 @@ export function EventDetail({ slug }: { slug: string }) {
                   <dt className="font-semibold">Venue</dt>
                   <dd className="text-muted-foreground">
                     {e.venue}, {e.address}
+                    <a
+                      className="mt-3 block underline"
+                      href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${e.venue}, ${e.address}`)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Venue directions
+                    </a>
                   </dd>
                 </div>
               </div>
-              <div className="border-border/60 flex gap-3 border-b pb-4">
-                <Sparkles className="text-gold mt-0.5 h-4 w-4 shrink-0" />
-                <div>
-                  <dt className="font-semibold">Dress code</dt>
-                  <dd className="text-muted-foreground">{e.dressCode}</dd>
+              {e.dressCode && (
+                <div className="border-border/60 flex gap-3 border-b pb-4">
+                  <Sparkles className="text-gold mt-0.5 h-4 w-4 shrink-0" />
+                  <div>
+                    <dt className="font-semibold">Dress code</dt>
+                    <dd className="text-muted-foreground">{e.dressCode}</dd>
+                  </div>
                 </div>
-              </div>
-              <div className="border-border/60 flex gap-3 border-b pb-4">
-                <ShieldCheck className="text-gold mt-0.5 h-4 w-4 shrink-0" />
-                <div>
-                  <dt className="font-semibold">Age requirement</dt>
-                  <dd className="text-muted-foreground">{e.ageRequirement}</dd>
+              )}
+              {e.ageRequirement && (
+                <div className="border-border/60 flex gap-3 border-b pb-4">
+                  <ShieldCheck className="text-gold mt-0.5 h-4 w-4 shrink-0" />
+                  <div>
+                    <dt className="font-semibold">Age requirement</dt>
+                    <dd className="text-muted-foreground">{e.ageRequirement}</dd>
+                  </div>
                 </div>
-              </div>
+              )}
+              {e.timezone && (
+                <div>
+                  <dt className="font-semibold">Event time</dt>
+                  <dd className="text-muted-foreground">
+                    {e.time} • {e.timezone}
+                    {e.endDate && ` • Ends ${formatDate(e.endDate.slice(0, 10))}`}
+                  </dd>
+                </div>
+              )}
             </dl>
           </Reveal>
 
@@ -161,13 +193,18 @@ export function EventDetail({ slug }: { slug: string }) {
         {/* ── Tickets sidebar ─────────────────────────────────────────── */}
         <aside className="lg:sticky lg:top-24 lg:self-start">
           <Reveal>
+            <img
+              src={e.image}
+              alt={e.posterAlt ?? `${e.title} official poster`}
+              width={1200}
+              height={1600}
+              loading="lazy"
+              className="mb-8 h-auto w-full rounded-xl object-contain"
+            />
             <h2 className="font-display text-2xl font-extrabold uppercase">Tickets</h2>
             <div className="mt-6 space-y-4">
               {e.tickets.map((t) => (
-                <div
-                  key={t.id}
-                  className="border-border/70 bg-surface rounded-xl border p-5"
-                >
+                <div key={t.id} className="border-border/70 bg-surface rounded-xl border p-5">
                   <div className="flex items-baseline justify-between gap-3">
                     <h3 className="font-display text-lg font-bold uppercase">{t.name}</h3>
                     <p className="font-display text-xl font-extrabold">
@@ -203,7 +240,7 @@ export function EventDetail({ slug }: { slug: string }) {
           </p>
         </div>
         <a
-          href={whatsappLink(whatsappMessages.event(e.title))}
+          href={whatsappLink(eventWhatsappMessage(e))}
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Chat on WhatsApp"
@@ -234,34 +271,5 @@ function TicketCta({
   const layoutClass = wide ? "block w-full text-center" : "inline-block";
   const base = `rounded-full text-xs font-bold tracking-[0.22em] uppercase transition-transform duration-300 hover:scale-[1.03] ${sizeClass} ${layoutClass}`;
 
-  if (event.status === "Sold Out") {
-    return (
-      <span className={`border-border/70 text-muted-foreground cursor-not-allowed rounded-full border ${sizeClass} ${layoutClass} text-xs font-bold tracking-[0.22em] uppercase`}>
-        Sold Out
-      </span>
-    );
-  }
-
-  if (event.ticketUrl) {
-    return (
-      <a
-        href={event.ticketUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        className={`bg-heat text-primary-foreground ${base}`}
-      >
-        Get Tickets
-      </a>
-    );
-  }
-
-  return (
-    <Link
-      to="/ticket/$slug"
-      params={{ slug: event.slug }}
-      className={`bg-heat text-primary-foreground ${base}`}
-    >
-      Get Tickets
-    </Link>
-  );
+  return <GetTicketsCta event={event} className={`bg-heat text-primary-foreground ${base}`} />;
 }

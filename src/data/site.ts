@@ -3,6 +3,8 @@ import event1 from "@/assets/event-1.jpg";
 import event2 from "@/assets/event-2.jpg";
 import event3 from "@/assets/event-3.jpg";
 import event4 from "@/assets/event-4.jpg";
+import christmasPoster from "@/assets/ugly-sweater-christmas-party-2026.webp";
+import type { EventLifecycle } from "@/lib/event-lifecycle";
 import bollywoodBash from "@/assets/bollywood-bash.jpg";
 import artist1 from "@/assets/artist-1.jpg";
 import artist2 from "@/assets/artist-2.jpg";
@@ -14,13 +16,22 @@ import gallery1 from "@/assets/gallery-1.jpg";
 /* Brand / contact configuration — replace with the client's real data */
 /* ------------------------------------------------------------------ */
 
+const contactNumber = "18258822993";
+
+export const contactConfig = {
+  phoneDisplay: "+1 (825) 882-2993",
+  phoneInternational: `+${contactNumber}`,
+  phoneHref: `tel:+${contactNumber}`,
+  whatsappNumber: contactNumber,
+  whatsappUrl: `https://wa.me/${contactNumber}`,
+};
+
 export const brand = {
   name: "AWAARA",
   tagline: "Canada's Desi Entertainment Experience",
-  // PLACEHOLDER — replace with the real WhatsApp business number (digits only, incl. country code)
-  whatsappNumber: "13682994658",
+  whatsappNumber: contactConfig.whatsappNumber,
   email: "info@awaara.live",
-  phone: "+1 (368) 299-4658",
+  phone: contactConfig.phoneDisplay,
   instagram: "https://instagram.com/",
   instagramHandle: "@awaara.live",
   facebook: "https://facebook.com/",
@@ -29,11 +40,11 @@ export const brand = {
 };
 
 export function whatsappLink(message: string) {
-  return `https://wa.me/${brand.whatsappNumber}?text=${encodeURIComponent(message)}`;
+  return `${contactConfig.whatsappUrl}?text=${encodeURIComponent(message)}`;
 }
 
 export const whatsappMessages = {
-  general: "Hi! I'm interested in your upcoming events. Can you share more details?",
+  general: "Hi AWAARA! I'd like to know more about your upcoming events and ticket bookings.",
   vip: "Hi! I'd like to book a VIP table. Can you share packages and pricing?",
   private: "Hi! I'd like to plan a private / corporate event with you.",
   event: (title: string) => `Hi! I'd like more details about ${title}.`,
@@ -88,6 +99,17 @@ export const ticketStatusLabel: Record<TicketStatus, string> = {
 };
 
 export type EventItem = {
+  subtitle?: string;
+  startDate?: string;
+  endDate?: string;
+  timezone?: string;
+  lifecycle?: EventLifecycle;
+  ticketAvailability?: "on-sale" | "sold-out" | "unavailable";
+  specialGuest?: string;
+  highlight?: string;
+  posterAlt?: string;
+  seoTitle?: string;
+  seoDescription?: string;
   id: string;
   title: string;
   slug: string;
@@ -172,8 +194,70 @@ const baseTickets: TicketTier[] = [
   },
 ];
 
-
 export const events: EventItem[] = [
+  {
+    id: "ugly-sweater-christmas-party-2026",
+    slug: "ugly-sweater-christmas-party-2026",
+    title: "AWAARA Presents: Ugly Sweater Christmas Party",
+    subtitle: "Bollywood Christmas",
+    date: "2026-12-25",
+    startDate: "2026-12-25T21:30:00-07:00",
+    endDate: "2026-12-26T02:00:00-07:00",
+    timezone: "America/Edmonton",
+    time: "9:30 PM – 2:00 AM",
+    city: "Calgary",
+    province: "Alberta",
+    country: "Canada",
+    venue: "LVL THREE Bar & Lounge",
+    address: "818 16 Ave SW, Calgary, AB",
+    category: "Bollywood",
+    description:
+      "This Christmas, turn up the festive energy with Bollywood beats, unforgettable party vibes and a special Santa Claus appearance at LVL THREE, Calgary. Put on your ugliest Christmas sweater and celebrate with your crew!",
+    longDescription: `\u{1F384}\u{1F525} CALGARY, IT’S TIME TO GET FESTIVE! \u{1F525}\u{1F384}
+
+This Christmas, we're turning up the heat with the UGLY SWEATER CHRISTMAS PARTY at LVL THREE! \u{1F385}\u{1F381}
+
+Get ready for a night of Bollywood beats, Christmas vibes, and non-stop partying!
+
+\u{1F3A7} SPECIAL GUEST DJ ALFAA – ALL THE WAY FROM TORONTO!
+
+ON THE DECKS:
+\u{1F525} DJ SESHA
+\u{1F525} DJ DROPZONE
+
+\u{1F385} SPECIAL SANTA CLAUS APPEARANCE! Come celebrate Christmas with Santa and make the night even more memorable!
+
+\u{1F4C5} DECEMBER 25, 2026
+\u23F0 DOORS OPEN: 9:30 PM – 2:00 AM (December 26, America/Edmonton)
+\u{1F4CD} LVL THREE BAR & LOUNGE
+818 16 Ave SW, Calgary, AB
+
+\u{1F39F}\uFE0F Tickets available on Eventbrite!
+
+\u{1F9E5} Put on your ugliest Christmas sweater, bring your crew, and get ready for an unforgettable Bollywood Christmas night!
+
+One night. Three DJs. Santa in the house. Let's make it legendary! \u{1F385}\u{1F525}
+
+#LVLThree #UglySweaterParty #BollywoodChristmas #DJAlfaa #SantaIsComing #CalgaryEvents #CalgaryNightlife #YYC`,
+    image: christmasPoster,
+    posterAlt:
+      "AWAARA Ugly Sweater Christmas Party – Bollywood Christmas, December 25, 2026 at LVL THREE Calgary, featuring DJ ALFAA from Toronto, DJ SESHA and DJ DROPZONE",
+    specialGuest: "Special Guest DJ ALFAA – From Toronto",
+    artists: ["DJ ALFAA", "DJ SESHA", "DJ DROPZONE"],
+    highlight: "Special Santa Claus Appearance",
+    ticketUrl:
+      "https://www.eventbrite.ca/e/ugly-sweater-christmas-party-bollywood-christmas-tickets-2005586698805",
+    status: "On Sale",
+    lifecycle: "upcoming",
+    ticketAvailability: "on-sale",
+    featured: true,
+    dressCode: "",
+    ageRequirement: "",
+    tickets: [],
+    seoTitle: "Ugly Sweater Christmas Party Calgary 2026 | AWAARA",
+    seoDescription:
+      "Celebrate Bollywood Christmas in Calgary on December 25, 2026, at LVL THREE with DJ Alfaa, DJ Sesha, DJ Dropzone and a special Santa Claus appearance. Book tickets on Eventbrite.",
+  },
   /* ── REAL CONFIRMED EVENT ──────────────────────────────────────────── */
   {
     id: "bollywood-bash-oct-2026",
@@ -193,13 +277,16 @@ export const events: EventItem[] = [
       "DJ Sandy and DJ Guri take over Ice Lounge for a night of Bollywood Hits, Desi Beats and Commercial Top 40s. Dress up, show up and let the long weekend do the rest. Tickets available on Eventbrite — do not miss this one.",
     image: bollywoodBash,
     artists: ["DJ Sandy", "DJ Guri"],
-    ticketUrl:
-      "https://www.eventbrite.ca/e/awaara-presents-bollywood-bash-tickets-2003091421363?aff=oddtdtcreator",
+    ticketUrl: "",
     status: "On Sale",
-    featured: true,
+    featured: false,
+    lifecycle: "completed",
+    ticketAvailability: "unavailable",
+    timezone: "America/Edmonton",
+    startDate: "2026-10-11T21:00:00-06:00",
     dressCode: "Smart night out.",
     ageRequirement: "18+ with valid government photo ID",
-    tickets: [],        // External ticketing via Eventbrite — no internal tiers needed
+    tickets: [], // External ticketing via Eventbrite — no internal tiers needed
     heroImage: bollywoodBash,
     heroPosition: "center top",
   },
@@ -245,8 +332,7 @@ export const events: EventItem[] = [
     category: "Punjabi",
     description:
       "A full live band, dhol section and a headline vocalist bringing folk and modern Punjabi together on one stage.",
-    longDescription:
-      "Pind Sessions is our live concert series built around Punjabi songwriting.",
+    longDescription: "Pind Sessions is our live concert series built around Punjabi songwriting.",
     image: event2,
     artists: ["Noor Bains", "The Pind Collective"],
     ticketUrl: "",
@@ -271,8 +357,7 @@ export const events: EventItem[] = [
     category: "Special Events",
     description:
       "Sunset to skyline. Open-air decks, a golden-hour set and the city lit up behind the DJ booth.",
-    longDescription:
-      "Our summer rooftop series takes over one of the city's best terraces.",
+    longDescription: "Our summer rooftop series takes over one of the city's best terraces.",
     image: event3,
     artists: ["DJ RAAVI", "Kabir Sound System"],
     ticketUrl: "",
@@ -321,10 +406,15 @@ export const events: EventItem[] = [
  * relevant Eventbrite (or other provider) page for that specific event.
  */
 export const activeEvents: EventItem[] = [
+  events.find((e) => e.slug === "ugly-sweater-christmas-party-2026")!,
   events.find((e) => e.slug === "bollywood-bash")!,
 ];
 
-export const featuredEvent = (events.find((e) => e.featured) ?? events[0])!;
+export function eventWhatsappMessage(event: EventItem) {
+  return event.slug === "ugly-sweater-christmas-party-2026"
+    ? "Hi AWAARA! I'm interested in the Ugly Sweater Christmas Party on December 25, 2026, at LVL THREE, Calgary. Could you please share more details?"
+    : whatsappMessages.event(event.title);
+}
 
 export function getEvent(slug: string) {
   return events.find((e) => e.slug === slug);
@@ -388,17 +478,23 @@ export const stats = [
   { value: 10, suffix: "+", label: "Cities" },
 ];
 
-export const cities = [
-  { name: "Calgary", events: 0 },
-];
+export const cities = [{ name: "Calgary", events: 0 }];
 
 export const gallery = [
-  { src: gallery1, alt: "Packed dancefloor lit by orange stage beams",           location: "Toronto" },
-  { src: event1,   alt: "DJ performing to a full club room",                      location: "Toronto" },
-  { src: heroImg,  alt: "Concert crowd with hands raised in red stage light",     location: "Vancouver" },
-  { src: event3,   alt: "Rooftop party with the Toronto skyline behind the crowd", location: "Toronto" },
-  { src: event4,   alt: "Confetti falling over a themed ballroom party",           location: "Calgary" },
-  { src: event2,   alt: "Punjabi vocalist and dhol player performing live",        location: "Vancouver" },
+  { src: gallery1, alt: "Packed dancefloor lit by orange stage beams", location: "Toronto" },
+  { src: event1, alt: "DJ performing to a full club room", location: "Toronto" },
+  {
+    src: heroImg,
+    alt: "Concert crowd with hands raised in red stage light",
+    location: "Vancouver",
+  },
+  {
+    src: event3,
+    alt: "Rooftop party with the Toronto skyline behind the crowd",
+    location: "Toronto",
+  },
+  { src: event4, alt: "Confetti falling over a themed ballroom party", location: "Calgary" },
+  { src: event2, alt: "Punjabi vocalist and dhol player performing live", location: "Vancouver" },
 ];
 
 export const heroImage = heroImg;
@@ -474,18 +570,54 @@ export const testimonials = [
 ];
 
 export const faqs = [
-  { q: "Where can I buy tickets?", a: "Use the Get Tickets button on the relevant event page. Event-specific details are provided on the individual event page." },
-  { q: "Are tickets refundable?", a: "Refund rules depend on the specific event and ticket provider. Event-specific details are provided on the individual event page." },
-  { q: "How do I receive my ticket?", a: "Ticket delivery depends on the checkout provider used for the event. Event-specific details are provided on the individual event page." },
-  { q: "What happens if an event is cancelled?", a: "Cancellation instructions are shared through the official event or ticketing channel. Event-specific details are provided on the individual event page." },
-  { q: "Are events 19+ / age restricted?", a: "Many nightlife events are 19+, but age rules vary. Event-specific details are provided on the individual event page." },
-  { q: "What ID is required?", a: "For age-restricted events, bring valid government-issued photo ID. Event-specific details are provided on the individual event page." },
-  { q: "Can I transfer my ticket?", a: "Transfer rules depend on the event and ticket provider. Event-specific details are provided on the individual event page." },
-  { q: "What time should I arrive?", a: "Arrival guidance depends on doors, venue policy and ticket tier. Event-specific details are provided on the individual event page." },
-  { q: "Do you offer VIP tables?", a: "VIP table availability depends on the event and venue. Use Book VIP or WhatsApp to request current options." },
-  { q: "How can I contact AWAARA?", a: "Use the contact form, email, or WhatsApp button. WhatsApp is the fastest option for event and VIP questions." },
-  { q: "Where are events located?", a: "AWAARA events are listed by city on the event page. Event-specific details are provided on the individual event page." },
-  { q: "Can event details change?", a: "Yes. Artists, venues, times, age rules and ticket details can change when required. Always check the individual event page before attending." },
+  {
+    q: "Where can I buy tickets?",
+    a: "Use the Get Tickets button on the relevant event page. Event-specific details are provided on the individual event page.",
+  },
+  {
+    q: "Are tickets refundable?",
+    a: "Refund rules depend on the specific event and ticket provider. Event-specific details are provided on the individual event page.",
+  },
+  {
+    q: "How do I receive my ticket?",
+    a: "Ticket delivery depends on the checkout provider used for the event. Event-specific details are provided on the individual event page.",
+  },
+  {
+    q: "What happens if an event is cancelled?",
+    a: "Cancellation instructions are shared through the official event or ticketing channel. Event-specific details are provided on the individual event page.",
+  },
+  {
+    q: "Are events 19+ / age restricted?",
+    a: "Many nightlife events are 19+, but age rules vary. Event-specific details are provided on the individual event page.",
+  },
+  {
+    q: "What ID is required?",
+    a: "For age-restricted events, bring valid government-issued photo ID. Event-specific details are provided on the individual event page.",
+  },
+  {
+    q: "Can I transfer my ticket?",
+    a: "Transfer rules depend on the event and ticket provider. Event-specific details are provided on the individual event page.",
+  },
+  {
+    q: "What time should I arrive?",
+    a: "Arrival guidance depends on doors, venue policy and ticket tier. Event-specific details are provided on the individual event page.",
+  },
+  {
+    q: "Do you offer VIP tables?",
+    a: "VIP table availability depends on the event and venue. Use Book VIP or WhatsApp to request current options.",
+  },
+  {
+    q: "How can I contact AWAARA?",
+    a: "Use the contact form, email, or WhatsApp button. WhatsApp is the fastest option for event and VIP questions.",
+  },
+  {
+    q: "Where are events located?",
+    a: "AWAARA events are listed by city on the event page. Event-specific details are provided on the individual event page.",
+  },
+  {
+    q: "Can event details change?",
+    a: "Yes. Artists, venues, times, age rules and ticket details can change when required. Always check the individual event page before attending.",
+  },
 ];
 export const inquiryTypes = [
   "General Inquiries",

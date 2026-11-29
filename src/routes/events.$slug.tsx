@@ -1,46 +1,33 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { getEvent } from "@/data/site";
 import { EventDetail } from "@/components/site/event-detail";
-import { absoluteUrl, canonical, pageMeta } from "@/lib/seo";
+import { pageMeta, eventJsonLd } from "@/lib/seo";
 
 export const Route = createFileRoute("/events/$slug")({
   head: ({ params }) => {
     const e = getEvent(params.slug);
     if (!e) {
       return {
-        meta: [
-          { title: "Event Not Found | AWAARA" },
-          { name: "robots", content: "noindex" },
-        ],
+        meta: [{ title: "Event Not Found | AWAARA" }, { name: "robots", content: "noindex" }],
       };
     }
-    const title = `${e.title} | ${e.city} | AWAARA`;
+    const title = e.seoTitle ?? `${e.title} | ${e.city} | AWAARA`;
     const path = `/events/${e.slug}`;
     return {
       meta: pageMeta({
         title,
-        description: e.description,
+        description: e.seoDescription ?? e.description,
         path,
-        image: absoluteUrl(e.image),
+        image: `https://awaara.live${e.image}`,
+        eventImage: true,
+        canonicalUrl: `https://awaara.live${path}`,
         type: "article",
       }),
-      links: [canonical(path)],
+      links: [{ rel: "canonical", href: `https://awaara.live${path}` }],
       scripts: [
         {
           type: "application/ld+json",
-          children: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "Event",
-            name: e.title,
-            description: e.description,
-            startDate: e.date,
-            eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
-            eventStatus: "https://schema.org/EventScheduled",
-            image: [absoluteUrl(e.image)],
-            url: absoluteUrl(path),
-            location: { "@type": "Place", name: e.venue, address: e.address },
-            organizer: { "@type": "Organization", name: "AWAARA" },
-          }),
+          children: JSON.stringify(eventJsonLd(e)),
         },
       ],
     };

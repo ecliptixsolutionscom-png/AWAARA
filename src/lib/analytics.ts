@@ -16,7 +16,7 @@ declare global {
   }
 }
 
-export const gaMeasurementId = import.meta.env.VITE_GA_MEASUREMENT_ID as string | undefined;
+export const gaMeasurementId = import.meta.env["VITE_GA_MEASUREMENT_ID"] as string | undefined;
 
 export function hasAnalyticsConsent() {
   if (typeof window === "undefined") return false;

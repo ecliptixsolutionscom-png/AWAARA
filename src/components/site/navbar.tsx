@@ -2,20 +2,24 @@ import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { events, activeEvents } from "@/data/site";
+import { activeEvents } from "@/data/site";
 
 const links = [
-  { label: "Home",        to: "/", hash: "top" },
+  { label: "Home", to: "/", hash: "top" },
   { label: "Experiences", to: "/", hash: "experiences" },
-  { label: "About",       to: "/", hash: "about" },
-  { label: "FAQ",         to: "/", hash: "faq" },
-  { label: "Contact",     to: "/", hash: "contact" },
+  { label: "About", to: "/", hash: "about" },
+  { label: "FAQ", to: "/", hash: "faq" },
+  { label: "Contact", to: "/", hash: "contact" },
 ] as const;
 
 /** True when there is at least one published event in the data */
-const hasActiveEvents = activeEvents.length > 0;
+
+import { selectFeaturedEvent } from "@/lib/event-lifecycle";
+import { useEventNow } from "@/hooks/use-event-now";
 
 export function Navbar() {
+  const featured = selectFeaturedEvent(activeEvents, useEventNow());
+  const hasActiveEvents = Boolean(featured);
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
 
@@ -37,21 +41,17 @@ export function Navbar() {
     <header
       className={cn(
         "fixed inset-x-0 top-0 z-50 transition-all duration-500",
-        scrolled
-          ? "bg-background/80 border-b backdrop-blur-xl"
-          : "border-b border-transparent",
+        scrolled ? "bg-background/80 border-b backdrop-blur-xl" : "border-b border-transparent",
       )}
     >
-      <nav className="mx-auto flex max-w-[1400px] items-center justify-between px-5 py-4 sm:px-8">
-        <Link
-          to="/"
-          className="flex shrink-0 items-center"
-          aria-label="AWAARA — home"
-        >
+      <nav className="mx-auto flex h-[104px] max-w-[1400px] items-center justify-between px-5 py-3 sm:h-[120px] sm:px-8">
+        <Link to="/" className="flex shrink-0 items-center" aria-label="AWAARA — home">
           <img
-            src="/brand/awaara-logo-white.svg"
+            src="/brand/awaara-logo-gold.png"
             alt="AWAARA"
-            className="h-auto w-[96px] sm:w-[116px]"
+            width={900}
+            height={553}
+            className="h-20 w-auto max-w-[160px] object-contain sm:h-24 sm:max-w-[190px]"
           />
         </Link>
 
@@ -72,12 +72,14 @@ export function Navbar() {
         <div className="flex items-center gap-3">
           {/* Show Tickets CTA only when active events exist */}
           {hasActiveEvents ? (
-            <Link
-              to="/tickets"
+            <a
+              href={featured?.ticketUrl}
+              target="_blank"
+              rel="noopener noreferrer"
               className="bg-heat text-primary-foreground hidden rounded-full px-6 py-2.5 text-xs font-bold tracking-[0.2em] uppercase transition-transform duration-300 hover:scale-[1.04] sm:inline-block"
             >
               Tickets
-            </Link>
+            </a>
           ) : (
             <Link
               to="/"
@@ -100,19 +102,27 @@ export function Navbar() {
 
       <div
         className={cn(
-          "bg-background/98 border-border/60 fixed inset-x-0 top-[72px] z-40 max-h-[calc(100svh-72px)] overflow-y-auto border-t px-5 py-5 shadow-2xl backdrop-blur-2xl transition-all duration-300 sm:px-8 lg:hidden",
+          "bg-background/98 border-border/60 fixed inset-x-0 top-[104px] z-40 max-h-[calc(100svh-104px)] overflow-y-auto border-t px-5 py-5 shadow-2xl backdrop-blur-2xl transition-all duration-300 sm:top-[120px] sm:max-h-[calc(100svh-120px)] sm:px-8 lg:hidden",
           open
             ? "pointer-events-auto translate-y-0 opacity-100"
             : "pointer-events-none -translate-y-4 opacity-0",
         )}
+        inert={!open}
         aria-hidden={!open}
       >
         {/* Mobile menu logo */}
-        <Link to="/" onClick={() => setOpen(false)} className="mb-3 block" aria-label="AWAARA — home">
+        <Link
+          to="/"
+          onClick={() => setOpen(false)}
+          className="mb-3 block"
+          aria-label="AWAARA — home"
+        >
           <img
-            src="/brand/awaara-logo-white.svg"
+            src="/brand/awaara-logo-gold.png"
             alt="AWAARA"
-            className="h-auto w-[100px] sm:w-[112px]"
+            width={900}
+            height={553}
+            className="h-20 w-auto object-contain sm:h-24"
           />
         </Link>
         {links.map((l, i) => (
@@ -128,13 +138,15 @@ export function Navbar() {
           </Link>
         ))}
         {hasActiveEvents ? (
-          <Link
-            to="/tickets"
+          <a
+            href={featured?.ticketUrl}
+            target="_blank"
+            rel="noopener noreferrer"
             onClick={() => setOpen(false)}
             className="bg-heat text-primary-foreground mt-6 block w-full rounded-full px-6 py-4 text-center text-sm font-bold tracking-[0.22em] uppercase sm:max-w-xs"
           >
             Get Tickets
-          </Link>
+          </a>
         ) : (
           <Link
             to="/"

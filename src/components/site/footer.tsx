@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { brand } from "@/data/site";
+import { brand, contactConfig, whatsappLink, whatsappMessages } from "@/data/site";
 import { WhatsAppIcon } from "@/components/site/whatsapp";
 
 export function Footer() {
@@ -9,13 +9,15 @@ export function Footer() {
         {/* Brand column */}
         <div>
           <img
-            src="/brand/awaara-logo-white.svg"
+            src="/brand/awaara-logo-gold.png"
             alt="AWAARA"
-            className="h-8 w-auto"
+            width={900}
+            height={553}
+            className="h-28 w-auto max-w-full object-contain sm:h-32"
           />
           <p className="text-muted-foreground mt-4 max-w-xs text-sm leading-relaxed">
-            Canada's Desi Entertainment Experience. Live concerts, DJ nights,
-            cultural experiences and unforgettable nights across Canada.
+            Canada's Desi Entertainment Experience. Live concerts, DJ nights, cultural experiences
+            and unforgettable nights across Canada.
           </p>
         </div>
 
@@ -24,11 +26,11 @@ export function Footer() {
           <p className="eyebrow mb-4">Explore</p>
           <ul className="space-y-2.5 text-sm">
             {[
-              { label: "Home",        hash: "top" },
+              { label: "Home", hash: "top" },
               { label: "Experiences", hash: "experiences" },
-              { label: "About",       hash: "about" },
-              { label: "FAQ",         hash: "faq" },
-              { label: "Contact",     hash: "contact" },
+              { label: "About", hash: "about" },
+              { label: "FAQ", hash: "faq" },
+              { label: "Contact", hash: "contact" },
             ].map((l) => (
               <li key={l.label}>
                 <Link
@@ -49,8 +51,8 @@ export function Footer() {
           <ul className="space-y-2.5 text-sm">
             {[
               { label: "Instagram", href: brand.instagram },
-              { label: "Facebook",  href: brand.facebook  },
-              { label: "TikTok",    href: brand.tiktok    },
+              { label: "Facebook", href: brand.facebook },
+              { label: "TikTok", href: brand.tiktok },
             ].map((s) => (
               <li key={s.label}>
                 <a
@@ -65,7 +67,7 @@ export function Footer() {
             ))}
           </ul>
           <a
-            href={`https://wa.me/${brand.whatsappNumber}`}
+            href={whatsappLink(whatsappMessages.general)}
             target="_blank"
             rel="noopener noreferrer"
             className="text-muted-foreground hover:text-foreground mt-6 inline-flex items-center gap-2 text-sm transition-colors"
@@ -110,7 +112,7 @@ export function Footer() {
           <p className="text-muted-foreground mt-6 text-xs leading-relaxed">
             {brand.email}
             <br />
-            {brand.phone}
+            <a href={contactConfig.phoneHref}>{brand.phone}</a>
           </p>
         </div>
       </div>

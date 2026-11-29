@@ -8,6 +8,7 @@ import {
 } from "@/components/ui/accordion";
 import {
   brand,
+  contactConfig,
   faqs,
   inquiryTypes,
   testimonials,
@@ -593,7 +594,7 @@ export function ContactSection() {
             </div>
             <div>
               <p className="eyebrow mb-1">Phone</p>
-              <a href={`tel:${brand.phone.replace(/[^+\d]/g, "")}`} className="text-lg font-semibold">
+              <a href={contactConfig.phoneHref} className="text-lg font-semibold">
                 {brand.phone}
               </a>
             </div>
