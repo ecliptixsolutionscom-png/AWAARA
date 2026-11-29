@@ -1,8 +1,8 @@
 import { activeEvents, brand, contactConfig, type EventItem } from "@/data/site";
 import { eventLifecycle, canBookEvent } from "@/lib/event-lifecycle";
 
-export const siteUrl = "https://noire-rust.vercel.app";
-export const ogImageUrl = `${siteUrl}/og/awaara-og.png?v=awaara2026`;
+export const siteUrl = "https://awaara.live";
+export const ogImageUrl = `${siteUrl}/awaara-social-preview-v2.png`;
 
 export function absoluteUrl(path = "/") {
   return `${siteUrl}${path.startsWith("/") ? path : `/${path}`}`;
@@ -36,11 +36,20 @@ export function pageMeta({
     { property: "og:description", content: description },
     { property: "og:url", content: url },
     { property: "og:image", content: image },
+    { property: "og:image:secure_url", content: image },
+    {
+      property: "og:image:type",
+      content: /\.webp(?:[?#]|$)/i.test(image)
+        ? "image/webp"
+        : /\.jpe?g(?:[?#]|$)/i.test(image)
+          ? "image/jpeg"
+          : "image/png",
+    },
     { property: "og:image:width", content: "1200" },
     { property: "og:image:height", content: eventImage ? "1600" : "630" },
     {
       property: "og:image:alt",
-      content: eventImage ? title : "AWAARA — Canada's Desi Entertainment Experience",
+      content: eventImage ? title : "Official AWAARA gold eagle logo on a dark branded background",
     },
     { name: "twitter:card", content: "summary_large_image" },
     { name: "twitter:title", content: title },
