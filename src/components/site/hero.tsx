@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowDown } from "lucide-react";
-import { heroSlides, brand } from "@/data/site";
+import { heroSlides } from "@/data/site";
 import { trackEvent } from "@/lib/analytics";
 
 const SLIDE_DURATION = 5000; // ms each slide stays visible
@@ -122,15 +122,11 @@ export function Hero() {
           </p>
         )}
 
-        <h1 className="max-w-4xl text-[clamp(3rem,15vw,5rem)] leading-[0.86] font-extrabold tracking-tight uppercase sm:text-8xl lg:text-[8.5rem]">
-          The night
+        <h1 className="max-w-5xl text-[clamp(2.5rem,11vw,4.5rem)] leading-[0.95] font-extrabold tracking-tight uppercase sm:text-7xl lg:text-[6.5rem]">
+          Where Stories wander
           <br />
-          <span className="text-heat">starts here.</span>
+          <span className="text-heat">&amp; memories stay</span>
         </h1>
-
-        <p className="text-muted-foreground mt-4 max-w-sm text-sm font-semibold tracking-[0.14em] uppercase sm:text-base">
-          {brand.tagline}
-        </p>
 
         <p className="text-muted-foreground/80 mt-4 max-w-lg text-base leading-relaxed sm:text-lg">
           Music, culture and unforgettable experiences brought to stages and communities across Canada.
