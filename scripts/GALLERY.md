@@ -38,3 +38,5 @@ thumbnails and add 24 on Load More. Photos display directly in the grid; there i
 The owner requested retaining all distinct photos, including solos, except
 0174 and 0177. `src/data/gallery-excluded.json` preserves these exclusions on import.
 Excluded originals remain in the authorized ZIP for recovery.
+
+Visitors can download individual 2560px WebP files or select photos across Load More batches for one ZIP. ZIP creation runs locally in the browser using dynamically imported fflate, with progress, cancellation, retry feedback and no upload service.
