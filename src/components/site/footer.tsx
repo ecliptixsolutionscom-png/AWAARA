@@ -28,14 +28,15 @@ export function Footer() {
             {[
               { label: "Home", hash: "top" },
               { label: "Experiences", hash: "experiences" },
+              { label: "Gallery", hash: undefined },
               { label: "About", hash: "about" },
               { label: "FAQ", hash: "faq" },
               { label: "Contact", hash: "contact" },
             ].map((l) => (
               <li key={l.label}>
                 <Link
-                  to="/"
-                  hash={l.hash}
+                  to={l.label === "Gallery" ? "/gallery" : "/"}
+                  {...(l.hash ? { hash: l.hash } : {})}
                   className="text-muted-foreground hover:text-foreground transition-colors"
                 >
                   {l.label}

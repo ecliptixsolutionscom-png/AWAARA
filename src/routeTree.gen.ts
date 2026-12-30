@@ -20,6 +20,8 @@ import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TicketsRouteImport } from './routes/tickets'
 import { Route as EventsSlugRouteImport } from './routes/events.$slug'
+import { Route as GalleryIndexRouteImport } from './routes/gallery.index'
+import { Route as GallerySlugRouteImport } from './routes/gallery.$slug'
 import { Route as TicketSlugRouteImport } from './routes/ticket.$slug'
 
 const IndexRoute = IndexRouteImport.update({
@@ -77,6 +79,16 @@ const EventsSlugRoute = EventsSlugRouteImport.update({
   path: '/$slug',
   getParentRoute: () => EventsRoute,
 } as any)
+const GalleryIndexRoute = GalleryIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => GalleryRoute,
+} as any)
+const GallerySlugRoute = GallerySlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => GalleryRoute,
+} as any)
 const TicketSlugRoute = TicketSlugRouteImport.update({
   id: '/ticket/$slug',
   path: '/ticket/$slug',
@@ -90,12 +102,14 @@ export interface FileRoutesByFullPath {
   '/contact': typeof ContactRoute
   '/events': typeof EventsRouteWithChildren
   '/faq': typeof FaqRoute
-  '/gallery': typeof GalleryRoute
+  '/gallery': typeof GalleryRouteWithChildren
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/terms': typeof TermsRoute
   '/tickets': typeof TicketsRoute
   '/events/$slug': typeof EventsSlugRoute
+  '/gallery/$slug': typeof GallerySlugRoute
   '/ticket/$slug': typeof TicketSlugRoute
+  '/gallery/': typeof GalleryIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -104,12 +118,13 @@ export interface FileRoutesByTo {
   '/contact': typeof ContactRoute
   '/events': typeof EventsRouteWithChildren
   '/faq': typeof FaqRoute
-  '/gallery': typeof GalleryRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/terms': typeof TermsRoute
   '/tickets': typeof TicketsRoute
   '/events/$slug': typeof EventsSlugRoute
+  '/gallery/$slug': typeof GallerySlugRoute
   '/ticket/$slug': typeof TicketSlugRoute
+  '/gallery': typeof GalleryIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -119,12 +134,14 @@ export interface FileRoutesById {
   '/contact': typeof ContactRoute
   '/events': typeof EventsRouteWithChildren
   '/faq': typeof FaqRoute
-  '/gallery': typeof GalleryRoute
+  '/gallery': typeof GalleryRouteWithChildren
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/terms': typeof TermsRoute
   '/tickets': typeof TicketsRoute
   '/events/$slug': typeof EventsSlugRoute
+  '/gallery/$slug': typeof GallerySlugRoute
   '/ticket/$slug': typeof TicketSlugRoute
+  '/gallery/': typeof GalleryIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -140,7 +157,9 @@ export interface FileRouteTypes {
     | '/terms'
     | '/tickets'
     | '/events/$slug'
+    | '/gallery/$slug'
     | '/ticket/$slug'
+    | '/gallery/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -149,12 +168,13 @@ export interface FileRouteTypes {
     | '/contact'
     | '/events'
     | '/faq'
-    | '/gallery'
     | '/privacy-policy'
     | '/terms'
     | '/tickets'
     | '/events/$slug'
+    | '/gallery/$slug'
     | '/ticket/$slug'
+    | '/gallery'
   id:
     | '__root__'
     | '/'
@@ -168,7 +188,9 @@ export interface FileRouteTypes {
     | '/terms'
     | '/tickets'
     | '/events/$slug'
+    | '/gallery/$slug'
     | '/ticket/$slug'
+    | '/gallery/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -178,7 +200,7 @@ export interface RootRouteChildren {
   ContactRoute: typeof ContactRoute
   EventsRoute: typeof EventsRouteWithChildren
   FaqRoute: typeof FaqRoute
-  GalleryRoute: typeof GalleryRoute
+  GalleryRoute: typeof GalleryRouteWithChildren
   PrivacyPolicyRoute: typeof PrivacyPolicyRoute
   TermsRoute: typeof TermsRoute
   TicketsRoute: typeof TicketsRoute
@@ -264,6 +286,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EventsSlugRouteImport
       parentRoute: typeof EventsRoute
     }
+    '/gallery/': {
+      id: '/gallery/'
+      path: '/'
+      fullPath: '/gallery/'
+      preLoaderRoute: typeof GalleryIndexRouteImport
+      parentRoute: typeof GalleryRoute
+    }
+    '/gallery/$slug': {
+      id: '/gallery/$slug'
+      path: '/$slug'
+      fullPath: '/gallery/$slug'
+      preLoaderRoute: typeof GallerySlugRouteImport
+      parentRoute: typeof GalleryRoute
+    }
     '/ticket/$slug': {
       id: '/ticket/$slug'
       path: '/ticket/$slug'
@@ -285,6 +321,19 @@ const EventsRouteChildren: EventsRouteChildren = {
 const EventsRouteWithChildren =
   EventsRoute._addFileChildren(EventsRouteChildren)
 
+interface GalleryRouteChildren {
+  GallerySlugRoute: typeof GallerySlugRoute
+  GalleryIndexRoute: typeof GalleryIndexRoute
+}
+
+const GalleryRouteChildren: GalleryRouteChildren = {
+  GallerySlugRoute: GallerySlugRoute,
+  GalleryIndexRoute: GalleryIndexRoute,
+}
+
+const GalleryRouteWithChildren =
+  GalleryRoute._addFileChildren(GalleryRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
@@ -292,7 +341,7 @@ const rootRouteChildren: RootRouteChildren = {
   ContactRoute: ContactRoute,
   EventsRoute: EventsRouteWithChildren,
   FaqRoute: FaqRoute,
-  GalleryRoute: GalleryRoute,
+  GalleryRoute: GalleryRouteWithChildren,
   PrivacyPolicyRoute: PrivacyPolicyRoute,
   TermsRoute: TermsRoute,
   TicketsRoute: TicketsRoute,

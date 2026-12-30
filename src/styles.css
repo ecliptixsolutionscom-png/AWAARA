@@ -218,3 +218,15 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Uncropped photography with an asymmetric editorial rhythm. */
+.gallery-editorial { columns: 1; column-gap: 1.25rem; }
+.gallery-editorial > figure { break-inside: avoid; }
+@media (min-width: 640px) { .gallery-editorial { columns: 2; } }
+@media (min-width: 1024px) {
+  .gallery-editorial { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: center; gap: 1.25rem; }
+  .gallery-editorial > figure { margin: 0; grid-column: span 4; }
+  .gallery-editorial > figure:first-child { grid-column: span 8; }
+  .gallery-editorial > figure:nth-child(3), .gallery-editorial > figure:nth-child(6) { grid-column: span 3; }
+  .gallery-editorial > figure:nth-child(4), .gallery-editorial > figure:nth-child(7) { grid-column: span 5; }
+}

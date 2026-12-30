@@ -7,6 +7,7 @@ import { activeEvents } from "@/data/site";
 const links = [
   { label: "Home", to: "/", hash: "top" },
   { label: "Experiences", to: "/", hash: "experiences" },
+  { label: "Gallery", to: "/gallery", hash: undefined },
   { label: "About", to: "/", hash: "about" },
   { label: "FAQ", to: "/", hash: "faq" },
   { label: "Contact", to: "/", hash: "contact" },
@@ -60,7 +61,7 @@ export function Navbar() {
             <li key={l.label}>
               <Link
                 to={l.to}
-                hash={l.hash}
+                {...(l.hash ? { hash: l.hash } : {})}
                 className="text-muted-foreground hover:text-foreground text-xs font-semibold tracking-[0.18em] uppercase transition-colors"
               >
                 {l.label}
@@ -129,7 +130,7 @@ export function Navbar() {
           <Link
             key={l.label}
             to={l.to}
-            hash={l.hash}
+            {...(l.hash ? { hash: l.hash } : {})}
             onClick={() => setOpen(false)}
             style={{ transitionDelay: `${i * 40}ms` }}
             className="font-display border-border/40 block border-b py-3.5 text-2xl leading-none font-extrabold uppercase sm:text-3xl"

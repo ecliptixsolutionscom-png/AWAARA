@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Navbar } from "@/components/site/navbar";
+import { GalleryHome } from "@/components/site/gallery";
 import { Hero } from "@/components/site/hero";
 import { EventsSection } from "@/components/site/events-section";
 import { FeaturedEvent, ComingSoonSection } from "@/components/site/featured-event";
@@ -68,6 +69,7 @@ function Index() {
         {!hasActiveEvents && (
           <>
             <ComingSoonSection />
+            <GalleryHome />
           </>
         )}
 
@@ -75,6 +77,7 @@ function Index() {
         {hasActiveEvents && (
           <>
             <EventsSection />
+            <GalleryHome />
             <FeaturedEvent />
           </>
         )}
